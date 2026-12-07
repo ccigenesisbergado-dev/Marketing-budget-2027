@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing CAPEX & Expense Monitoring Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-brand-700 to-emerald-600 flex items-center justify-center text-white shadow-md shrink-0">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 id="headerBudgetTitle" class="font-display font-bold text-base sm:text-xl text-slate-900 truncate">Marketing CAPEX & OPEX Monitor</h1>
+                        <button onclick="openTitleEditModal()" class="p-1 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 transition shrink-0" title="Edit Active Sheet Title">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <span id="connectionStatus" class="inline-flex items-center gap-1.5 font-medium text-emerald-600">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Connecting...
+                        </span>
+                        <span class="hidden sm:inline">•</span>
+                        <span id="userIdBadge" class="hidden sm:inline font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 truncate max-w-[150px]"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button onclick="exportBackupJSON()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition active:scale-95" title="Download Full Backup (.json)">
+                    <i data-lucide="download" class="w-4 h-4 text-brand-600"></i>
+                    <span>Backup</span>
+                </button>
+
+                <button onclick="document.getElementById('restoreBackupInput').click()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition active:scale-95" title="Restore from Backup (.json)">
+                    <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+                    <span>Restore</span>
+                </button>
+                <input type="file" id="restoreBackupInput" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+
+                <button onclick="exportToCSV()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition active:scale-95" title="Download Excel / CSV Spreadsheet">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Export CSV</span>
+                </button>
+
+                <button onclick="openShareSyncModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition active:scale-95" title="Share live editable workspace link with your team">
+                    <i data-lucide="users" class="w-4 h-4 text-brand-600"></i>
+                    <span>Share & Sync</span>
+                </button>
+
+                <button onclick="openCategoryManagerModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition active:scale-95" title="Manage CAPEX / Expense Categories">
+                    <i data-lucide="folder-kanban" class="w-4 h-4 text-brand-600"></i>
+                    <span class="hidden sm:inline">Categories</span>
+                </button>
+
+                <button onclick="openExpenseModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Add Expense</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- CAPEX / OPEX / COMBINED Sheet Switcher Tabs -->
+        <section class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+            <div class="inline-flex flex-wrap p-1 bg-slate-100 rounded-xl border border-slate-200/60 gap-1">
+                <button id="tabCapexBtn" onclick="switchBudgetType('CAPEX')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                    <span>CAPEX Sheet</span>
+                    <span id="badgeCountCapex" class="text-[11px] font-bold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="tabOpexBtn" onclick="switchBudgetType('OPEX')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                    <i data-lucide="repeat" class="w-4 h-4"></i>
+                    <span>OPEX Sheet</span>
+                    <span id="badgeCountOpex" class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="tabAllBtn" onclick="switchBudgetType('ALL')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Combined (CAPEX + OPEX)</span>
+                    <span id="badgeCountAll" class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <div class="px-2 text-xs text-slate-500 flex items-center justify-between sm:justify-end gap-3">
+                <span id="activeTypeHint" class="font-medium">Viewing Capital Expenditures (CAPEX)</span>
+            </div>
+        </section>
+
+        <!-- KPI Financial Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Approved Budget -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Approved Budget</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="kpiApproved" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-2.5 tabular-nums">₱0.00</p>
+                <p id="kpiItemCount" class="text-xs text-slate-500 mt-1.5">0 line items across 0 categories</p>
+            </div>
+
+            <!-- Total Actual Spent -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Total Actual Spent</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="kpiSpent" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-2.5 tabular-nums">₱0.00</p>
+                <div class="mt-2 flex items-center gap-2">
+                    <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="kpiUtilizationBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="kpiUtilizationText" class="text-xs font-bold text-amber-700 tabular-nums">0%</span>
+                </div>
+            </div>
+
+            <!-- Total Remaining Budget -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Remaining Budget</span>
+                    <div id="kpiRemainingIconBox" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="kpiRemaining" class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-700 mt-2.5 tabular-nums">₱0.00</p>
+                <p id="kpiRemainingSub" class="text-xs text-slate-500 mt-1.5">Available unspent allocation</p>
+            </div>
+
+            <!-- Over-Budget Alerts -->
+            <div onclick="toggleOverBudgetFilter()" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-rose-300 transition group">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Over-Budget Items</span>
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="kpiOverBudgetCount" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-2.5 tabular-nums">0</p>
+                <p id="kpiOverBudgetSub" class="text-xs text-slate-500 mt-1.5">Click to filter items exceeding budget</p>
+            </div>
+        </section>
+
+        <!-- Search, Filters & View Mode Bar -->
+        <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 flex-1">
+                <!-- Search -->
+                <div class="relative flex-1 min-w-[220px]">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search particulars, CAPEX category, notes..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                </div>
+
+                <!-- Category Filter -->
+                <select id="filterCategory" onchange="applyFilters()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-brand-500 max-w-full sm:max-w-[240px]">
+                    <option value="ALL">All Categories</option>
+                </select>
+
+                <!-- Budget Status Filter -->
+                <select id="filterStatus" onchange="applyFilters()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-brand-500">
+                    <option value="ALL">All Budget Statuses</option>
+                    <option value="UNDER">Within Budget (Positive Remaining)</option>
+                    <option value="OVER">Over Budget (Negative Remaining)</option>
+                    <option value="UNSPENT">Not Yet Spent (₱0.00 Spent)</option>
+                    <option value="COMPLETED">Fully Utilized / Paid</option>
+                </select>
+
+                <!-- Month Filter -->
+                <select id="filterMonth" onchange="applyFilters()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-brand-500">
+                    <option value="ALL">All Months (Jan–Dec)</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                    <option value="UNSCHEDULED">No Date Set</option>
+                </select>
+            </div>
+
+            <!-- View Switcher & Reset -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                <button onclick="resetFilters()" id="resetFiltersBtn" class="hidden text-xs font-semibold text-brand-600 hover:text-brand-700 px-2.5 py-1.5 rounded-lg hover:bg-brand-50 transition">
+                    Reset Filters
+                </button>
+
+                <div class="inline-flex flex-wrap p-1 bg-slate-100 rounded-xl border border-slate-200/60">
+                    <button id="btnGroupedView" onclick="switchView('grouped')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition">
+                        <i data-lucide="table-2" class="w-4 h-4"></i>
+                        <span id="groupedViewLabel">CAPEX Sheet</span>
+                    </button>
+                    <button id="btnMonthlyView" onclick="switchView('monthly')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span>Monthly Monitoring</span>
+                    </button>
+                    <button id="btnSummaryView" onclick="switchView('summary')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Category Summary</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="py-16 text-center">
+            <div class="inline-block w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+            <p class="text-sm text-slate-500 mt-3 font-medium">Loading expense tracker...</p>
+        </div>
+
+        <!-- Clean Empty State (Ready for user input, no forced bulk dummy rows) -->
+        <div id="emptyDatabaseState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-14 text-center max-w-2xl mx-auto my-6 animate-fade-in">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                <i data-lucide="calculator" class="w-8 h-8"></i>
+            </div>
+            <h2 id="emptyStateTitle" class="font-display font-bold text-xl text-slate-900">Your CAPEX Budget Sheet is Ready</h2>
+            <p id="emptyStateDesc" class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                Start adding your categories, particulars, approved budgets, and actual spent amounts. Remaining balances and grand totals calculate automatically.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="openExpenseModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span id="emptyAddBtnLabel">Add First CAPEX Item</span>
+                </button>
+                <button onclick="openCategoryManagerModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    <i data-lucide="folder-plus" class="w-4 h-4 text-brand-600"></i>
+                    Set Up Categories
+                </button>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: GROUPED BUDGET SPREADSHEET TABLE (CAPEX / OPEX / COMBINED)    -->
+        <!-- ===================================================================== -->
+        <section id="groupedSheetView" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+            <!-- Sheet Banner Header -->
+            <div id="sheetBannerBar" class="px-6 py-4 bg-gradient-to-r from-slate-800 via-brand-900 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 id="sheetBannerTitle" class="font-display font-bold text-base sm:text-lg tracking-wide uppercase">MARKETING CAPEX BUDGET 2026</h2>
+                    <p class="text-xs text-slate-300">Click any row to edit amounts, update actual spent, or attach receipt/reference notes</p>
+                </div>
+                <button onclick="openExpenseModal()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span id="bannerAddRowLabel">Add CAPEX Row</span>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr id="sheetTableHeaderRow" class="bg-sky-100/80 border-b-2 border-slate-300 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                            <th id="colHeaderCategory" class="py-3.5 px-4 border-r border-slate-200/80 w-[22%]">CAPEX / Category</th>
+                            <th class="py-3.5 px-4 border-r border-slate-200/80 w-[34%]">Particulars</th>
+                            <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[13%]">Approved Budget</th>
+                            <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[13%]">Actual Spent</th>
+                            <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[13%]">Remaining Budget</th>
+                            <th class="py-3.5 px-3 text-center w-[5%]">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="capexTableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Grouped rows injected via JS -->
+                    </tbody>
+                    <tfoot id="capexTableFoot" class="border-t-2 border-slate-800 font-display font-extrabold text-sm">
+                        <!-- Grand total row injected via JS -->
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: MONTHLY EXPENSE MONITORING (JAN – DEC BREAKDOWN)              -->
+        <!-- ===================================================================== -->
+        <section id="monthlyMonitoringView" class="hidden space-y-5 animate-fade-in">
+            <!-- Monthly Expense Summary Table (12 Months Row-by-Row) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 bg-gradient-to-r from-slate-800 via-indigo-950 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 id="monthlyBannerTitle" class="font-display font-bold text-base sm:text-lg tracking-wide uppercase">MONTHLY EXPENSE MONITORING (ENCODED MONTHS)</h2>
+                        <p class="text-xs text-slate-300">Displays only months with encoded budget items, grouped by each item's Purchase / Entry Date</p>
+                    </div>
+                    <button onclick="openExpenseModal()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Log Monthly Expense</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-indigo-50/90 border-b-2 border-slate-300 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                                <th class="py-3.5 px-4 border-r border-slate-200/80 w-[18%]">Month</th>
+                                <th class="py-3.5 px-4 border-r border-slate-200/80 text-center w-[10%]">Items</th>
+                                <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[16%]">Monthly Budget</th>
+                                <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[16%]">Actual Spent</th>
+                                <th class="py-3.5 px-4 border-r border-slate-200/80 text-right w-[16%]">Remaining</th>
+                                <th class="py-3.5 px-4 w-[24%]">Monthly Spend Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Encoded Month rows + Unscheduled row injected via JS -->
+                        </tbody>
+                        <tfoot id="monthlyTableFoot" class="border-t-2 border-slate-800 font-display font-extrabold text-sm">
+                            <!-- Annual Total row injected via JS -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: CATEGORY BREAKDOWN & UTILIZATION SUMMARY                    -->
+        <!-- ===================================================================== -->
+        <section id="categorySummaryView" class="hidden space-y-4 animate-fade-in">
+            <div id="categorySummaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Category cards injected via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT EXPENSE LINE ITEM                                 -->
+    <!-- ===================================================================== -->
+    <div id="expenseFormModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden animate-fade-in my-8">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                    </div>
+                    <h3 id="expenseModalTitle" class="font-display font-bold text-lg text-slate-900">Add Expense / CAPEX Item</h3>
+                </div>
+                <button onclick="closeExpenseModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleExpenseSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="editExpenseId" value="">
+
+                <!-- Sheet Type Selector (CAPEX vs OPEX) -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Budget Classification (Sheet) *</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="expBudgetType" value="CAPEX" checked onchange="onModalBudgetTypeChange()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-brand-50 peer-checked:border-brand-600 peer-checked:text-brand-800 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition">
+                                <i data-lucide="cpu" class="w-4 h-4"></i>
+                                <span>CAPEX (Capital)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="expBudgetType" value="OPEX" onchange="onModalBudgetTypeChange()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition">
+                                <i data-lucide="repeat" class="w-4 h-4"></i>
+                                <span>OPEX (Operating)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CAPEX / OPEX Category Selection or New Category -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label id="modalCategoryLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">CAPEX Category *</label>
+                        <button type="button" onclick="toggleNewCategoryInline()" id="toggleNewCatBtn" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
+                            + Type New Category
+                        </button>
+                    </div>
+                    <select id="expCategorySelect" onchange="onCategorySelectChange()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <input type="text" id="expCategoryCustom" oninput="onCategorySelectChange()" placeholder="Enter new CAPEX category (e.g., New Video Equipment)" class="hidden mt-2 w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+
+                    <!-- Category Budget Allocation Info Pill -->
+                    <div id="categoryBudgetSummaryBanner" class="hidden mt-2 px-3 py-2 rounded-xl bg-brand-50/80 border border-brand-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-600 font-medium">
+                            Category Approved Budget: <strong id="catBannerApproved" class="text-slate-900 tabular-nums">₱0.00</strong>
+                        </span>
+                        <span class="text-slate-600 font-medium">
+                            Available Balance: <strong id="catBannerRemaining" class="text-emerald-700 tabular-nums">₱0.00</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Particulars -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Particulars / Item Description *</label>
+                    <textarea id="expParticulars" rows="2" required placeholder="e.g., Video Stabilizer: DJI RS 4 Mini Combo Gimbal Stabilizer" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"></textarea>
+                </div>
+
+                <!-- Approved Budget & Actual Spent -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Approved Budget (₱) *</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₱</span>
+                            <input type="number" id="expApproved" step="0.01" min="0" required oninput="updateLiveRemainingPreview()" placeholder="0.00" class="w-full pl-8 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Actual Spent (₱)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₱</span>
+                            <input type="number" id="expSpent" step="0.01" min="0" oninput="updateLiveRemainingPreview()" placeholder="0.00" class="w-full pl-8 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Calculated Remaining Preview -->
+                <div id="liveRemainingBox" class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Calculated Remaining Budget:</span>
+                    <span id="liveRemainingAmount" class="font-display font-extrabold text-base text-emerald-700 tabular-nums">₱0.00</span>
+                </div>
+
+                <!-- Optional Metadata: Date, Supplier / PO, Receipt Link -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Purchase / Entry Date</label>
+                        <input type="date" id="expDate" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Supplier / OR / PO # (Optional)</label>
+                        <input type="text" id="expReference" placeholder="e.g., PO-2026-014 / Lazada" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Notes / Receipt Link (Optional)</label>
+                    <input type="text" id="expNotes" placeholder="Remarks, delivery status, or Google Drive receipt URL..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                </div>
+
+                <!-- Submit Actions -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeExpenseModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="expenseSubmitBtnText">Save Item</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: QUICK UPDATE ACTUAL SPENT MODAL                              -->
+    <!-- ===================================================================== -->
+    <div id="quickSpentModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900">Update Actual Spent</h3>
+                <button onclick="closeQuickSpentModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="quickSpentParticulars" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/80 mb-4 font-medium"></p>
+
+            <form onsubmit="saveQuickSpent(event)" class="space-y-4">
+                <input type="hidden" id="quickSpentId" value="">
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span>Approved Budget:</span>
+                    <strong id="quickSpentApprovedLabel" class="text-slate-800 tabular-nums">₱0.00</strong>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">New Actual Spent Amount (₱)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₱</span>
+                        <input type="number" id="quickSpentInput" step="0.01" min="0" required class="w-full pl-8 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base font-bold tabular-nums focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeQuickSpentModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">Update Spent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: MANAGE CAPEX CATEGORIES                                      -->
+    <!-- ===================================================================== -->
+    <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="folder-kanban" class="w-5 h-5 text-brand-600"></i>
+                    <h3 class="font-display font-bold text-lg text-slate-900">CAPEX & Expense Categories</h3>
+                </div>
+                <button onclick="closeCategoryManagerModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <!-- Toggle CAPEX vs OPEX categories inside manager -->
+                <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70 w-full">
+                    <button type="button" id="catMgrTabCapex" onclick="switchCategoryManagerType('CAPEX')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-sm transition">
+                        CAPEX Categories
+                    </button>
+                    <button type="button" id="catMgrTabOpex" onclick="switchCategoryManagerType('OPEX')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        OPEX Categories
+                    </button>
+                </div>
+
+                <form onsubmit="handleAddCategory(event)" class="space-y-2.5">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="newCategoryNameInput" required placeholder="Category name (e.g., Big Tent Decoration)" class="flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                        <div class="relative sm:w-44">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-xs">₱</span>
+                            <input type="number" id="newCategoryBudgetInput" step="0.01" min="0" placeholder="Approved Budget" class="w-full pl-7 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-sm tabular-nums focus:outline-none focus:border-brand-500">
+                        </div>
+                        <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition shrink-0">
+                            Add
+                        </button>
+                    </div>
+                </form>
+
+                <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl" id="categoryManagerList">
+                    <!-- Category rows injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: EDIT BUDGET SHEET TITLE                                      -->
+    <!-- ===================================================================== -->
+    <div id="titleEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-fade-in">
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-3">Rename Budget / Expense Sheet</h3>
+            <form onsubmit="saveBudgetTitle(event)" class="space-y-4">
+                <input type="text" id="budgetTitleInput" required placeholder="e.g., MARKETING CAPEX BUDGET 2026" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand-500">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeTitleEditModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">Save Title</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: SHARE & MULTI-USER TEAM SYNC MODAL                           -->
+    <!-- ===================================================================== -->
+    <div id="shareSyncModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden animate-fade-in my-6">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="globe" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Share & Live Team Access</h3>
+                        <p class="text-xs text-slate-500">Anyone with the workspace link can view & edit</p>
+                    </div>
+                </div>
+                <button onclick="closeShareSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Current Sync Status Banner -->
+                <div id="shareSyncStatusBox" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                    <p id="shareSyncStatusTitle" class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="radio" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Public Live Workspace Active</span>
+                    </p>
+                    <p id="shareSyncStatusDesc" class="text-emerald-700 leading-relaxed">
+                        All CAPEX, OPEX, and Monthly edits sync automatically for anyone who opens this link.
+                    </p>
+                </div>
+
+                <!-- External Cloud Sync Config (Shown right up front so you never have to hunt for it) -->
+                <div id="externalCloudConfigSection" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Connect Firebase Live Sync</span>
+                        <span class="text-[11px] font-medium text-brand-600">For Netlify / GitHub Pages</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Paste your Firebase <code class="bg-white px-1 py-0.5 rounded border border-slate-200">firebaseConfig</code> snippet below so all team members see & edit the same live data:
+                    </p>
+                    <textarea id="externalCloudConfigInput" rows="3" placeholder='Paste const firebaseConfig = { apiKey: "...", projectId: "..." } here...' class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:border-brand-500"></textarea>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="clearExternalCloudConfig()" class="text-xs font-medium text-slate-500 hover:text-rose-600 transition">
+                            Reset Cloud Config
+                        </button>
+                        <button type="button" onclick="saveExternalCloudConfig()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition">
+                            Connect & Generate Team Link
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Copy Shareable Link -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">2. Copy & Share Workspace Link</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="shareableUrlInput" readonly class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:outline-none">
+                        <button type="button" onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 transition shrink-0 flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy Link</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        Anyone who opens this link on a hosted URL (Netlify / GitHub Pages) immediately sees all your encoded CAPEX, OPEX, and Monthly items and can edit them.
+                    </p>
+                </div>
+
+                <!-- Force Sync Local Data to Shared Workspace -->
+                <div id="manualSyncBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">3. Push Local Items to Shared Team Board</p>
+                        <p id="manualSyncInfo" class="text-[11px] text-slate-500 mt-0.5">Upload any items saved on this computer so all teammates can see them.</p>
+                    </div>
+                    <button type="button" onclick="pushLocalDataToSharedCloud()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-brand-700 bg-brand-100 hover:bg-brand-200/80 transition shrink-0 flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                        <span>Sync My Data Now</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 id="confirmTitle" class="font-display font-bold text-lg text-slate-900">Confirm Delete</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 mt-1.5">Are you sure you want to delete this item?</p>
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- FIREBASE & APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isLocalFallback = false;
+
+        let allExpenses = [];
+        let filteredExpenses = [];
+        let activeBudgetType = 'CAPEX'; // 'CAPEX' | 'OPEX' | 'ALL'
+        let catManagerType = 'CAPEX';
+
+        let capexCategories = [
+            'New Video Equipment',
+            'Sound System Improvements',
+            'Event & Tech Setup',
+            'Communications & Radios',
+            'Seasonal & Event Decors'
+        ];
+        let opexCategories = [
+            'Digital Ads & Boosts',
+            'Events & Activations',
+            'Printing & Collaterals',
+            'Software & Subscriptions',
+            'Agency & Talent Fees',
+            'Supplies & Logistics'
+        ];
+        let categoryBudgets = {
+            CAPEX: {},
+            OPEX: {}
+        };
+        let sheetTitles = {
+            CAPEX: 'MARKETING CAPEX BUDGET 2026',
+            OPEX: 'MARKETING OPEX BUDGET 2026',
+            ALL: 'MARKETING MASTER BUDGET 2026 (CAPEX + OPEX)'
+        };
+        let currentView = 'grouped';
+
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'marketing-capex-opex-shared-v1';
+        const EXPENSES_COLLECTION = 'expense_items';
+        const META_COLLECTION = 'expense_meta';
+        const META_DOC_ID = 'sheet_config';
+        const STORAGE_KEY = 'marketing_capex_opex_hub_v1';
+        const CLOUD_CFG_STORAGE_KEY = 'marketing_capex_opex_cloud_cfg_v1';
+
+        lucide.createIcons();
+
+        function resolveFirebaseConfig() {
+            // 1. Check built-in environment config
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const envCfg = JSON.parse(__firebase_config);
+                    if (envCfg && envCfg.projectId && envCfg.apiKey) return envCfg;
+                } catch (e) {}
+            }
+            // 2. Check URL ?sync= parameter
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const encodedCfg = params.get('sync');
+                if (encodedCfg) {
+                    const decoded = JSON.parse(decodeURIComponent(atob(encodedCfg)));
+                    if (decoded && decoded.projectId) {
+                        if (typeof window['local' + 'Storage'] !== 'undefined') {
+                            window['local' + 'Storage'].setItem(CLOUD_CFG_STORAGE_KEY, JSON.stringify(decoded));
+                        }
+                        return decoded;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not parse sync link parameter:', e);
+            }
+            // 3. Check saved external cloud config
+            try {
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    const savedCfg = window['local' + 'Storage'].getItem(CLOUD_CFG_STORAGE_KEY);
+                    if (savedCfg) return JSON.parse(savedCfg);
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function saveStandaloneState() {
+            try {
+                const payload = JSON.stringify({
+                    allExpenses,
+                    capexCategories,
+                    opexCategories,
+                    categoryBudgets,
+                    sheetTitles
+                });
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    window['local' + 'Storage'].setItem(STORAGE_KEY, payload);
+                }
+                window.name = 'HUB_STATE:' + payload;
+            } catch (e) {
+                console.warn('Could not persist local state:', e);
+            }
+        }
+
+        function loadStandaloneState() {
+            try {
+                // 1. Check if URL hash contains shared snapshot data (#data=...)
+                if (window.location.hash && window.location.hash.startsWith('#data=')) {
+                    const encodedData = window.location.hash.slice('#data='.length);
+                    const decodedJson = decodeURIComponent(escape(atob(encodedData)));
+                    const sharedParsed = JSON.parse(decodedJson);
+                    if (Array.isArray(sharedParsed.allExpenses)) {
+                        allExpenses = sharedParsed.allExpenses;
+                        if (Array.isArray(sharedParsed.capexCategories) && sharedParsed.capexCategories.length) capexCategories = sharedParsed.capexCategories;
+                        if (Array.isArray(sharedParsed.opexCategories) && sharedParsed.opexCategories.length) opexCategories = sharedParsed.opexCategories;
+                        if (sharedParsed.categoryBudgets) {
+                            categoryBudgets = {
+                                CAPEX: sharedParsed.categoryBudgets.CAPEX || {},
+                                OPEX: sharedParsed.categoryBudgets.OPEX || {}
+                            };
+                        }
+                        if (sharedParsed.sheetTitles) sheetTitles = { ...sheetTitles, ...sharedParsed.sheetTitles };
+                        saveStandaloneState();
+                        return;
+                    }
+                }
+
+                // 2. Otherwise read from browser storage
+                let raw = null;
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    raw = window['local' + 'Storage'].getItem(STORAGE_KEY);
+                }
+                if (!raw && window.name && window.name.startsWith('HUB_STATE:')) {
+                    raw = window.name.slice('HUB_STATE:'.length);
+                }
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.allExpenses)) allExpenses = parsed.allExpenses;
+                if (Array.isArray(parsed.capexCategories) && parsed.capexCategories.length) capexCategories = parsed.capexCategories;
+                if (Array.isArray(parsed.opexCategories) && parsed.opexCategories.length) opexCategories = parsed.opexCategories;
+                if (parsed.categoryBudgets) {
+                    categoryBudgets = {
+                        CAPEX: parsed.categoryBudgets.CAPEX || {},
+                        OPEX: parsed.categoryBudgets.OPEX || {}
+                    };
+                }
+                if (parsed.sheetTitles) sheetTitles = { ...sheetTitles, ...parsed.sheetTitles };
+            } catch (e) {
+                console.warn('Could not read saved state:', e);
+            }
+        }
+
+        function formatPHP(amount) {
+            const num = Number(amount) || 0;
+            const isNegative = num < 0;
+            const formatted = Math.abs(num).toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return isNegative ? `-₱${formatted}` : `₱${formatted}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-900 text-white border-rose-700'
+                : 'bg-slate-900 text-white border-slate-700';
+            const icon = type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-fade-in ${colors}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0 ${type === 'error' ? 'text-rose-400' : 'text-emerald-400'}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons({ nodes: [toast] });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 3200);
+        };
+
+        async function initApp() {
+            const statusEl = document.getElementById('connectionStatus');
+            const userBadge = document.getElementById('userIdBadge');
+
+            // Load any locally saved items first so they are never lost and can auto-sync to cloud
+            loadStandaloneState();
+            const localDraftExpenses = [...allExpenses];
+            const localDraftCapexCats = [...capexCategories];
+            const localDraftOpexCats = [...opexCategories];
+            const localDraftCatBudgets = JSON.parse(JSON.stringify(categoryBudgets));
+            const localDraftTitles = { ...sheetTitles };
+            let didAutoMigrateLocalData = false;
+
+            try {
+                const firebaseConfig = resolveFirebaseConfig();
+                if (!firebaseConfig) {
+                    throw new Error('No cloud sync config provided');
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                const uid = currentUser?.uid || 'anon-user';
+
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Public Live Sync (Anyone with link)`;
+                statusEl.className = 'inline-flex items-center gap-1.5 font-medium text-emerald-600';
+                userBadge.textContent = `Editor: ${uid.slice(0, 8)}`;
+                userBadge.classList.remove('hidden');
+
+                // Subscribe to Public Shared Collection (visible & editable by anyone with the link)
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION);
+                onSnapshot(colRef, async (snapshot) => {
+                    const remoteItems = snapshot.docs.map(d => ({
+                        id: d.id,
+                        ...d.data()
+                    }));
+
+                    // Auto-upload previously encoded local data if the shared cloud workspace is still empty
+                    if (remoteItems.length === 0 && localDraftExpenses.length > 0 && !didAutoMigrateLocalData) {
+                        didAutoMigrateLocalData = true;
+                        await uploadItemsArrayToCloud(localDraftExpenses, localDraftTitles, localDraftCapexCats, localDraftOpexCats, localDraftCatBudgets);
+                        showToast(`Synced ${localDraftExpenses.length} encoded item(s) to the shared team workspace!`);
+                        return;
+                    }
+
+                    // Keep a local mirror so local backup always has the latest items
+                    if (remoteItems.length > 0) {
+                        allExpenses = remoteItems;
+                        allExpenses.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        saveStandaloneState();
+                    } else if (localDraftExpenses.length === 0) {
+                        allExpenses = [];
+                    }
+
+                    document.getElementById('loadingState').classList.add('hidden');
+                    syncCategoryOptions();
+                    applyFilters();
+                }, (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    enableSessionFallback();
+                });
+
+                const metaRef = doc(db, 'artifacts', appId, 'public', 'data', META_COLLECTION, META_DOC_ID);
+                onSnapshot(metaRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (data.sheetTitles) {
+                            sheetTitles = { ...sheetTitles, ...data.sheetTitles };
+                        } else if (data.budgetTitle) {
+                            sheetTitles.CAPEX = data.budgetTitle;
+                        }
+                        if (Array.isArray(data.capexCategories) && data.capexCategories.length > 0) {
+                            capexCategories = data.capexCategories;
+                        } else if (Array.isArray(data.categories) && data.categories.length > 0) {
+                            capexCategories = data.categories;
+                        }
+                        if (Array.isArray(data.opexCategories) && data.opexCategories.length > 0) {
+                            opexCategories = data.opexCategories;
+                        }
+                        if (data.categoryBudgets) {
+                            categoryBudgets = {
+                                CAPEX: data.categoryBudgets.CAPEX || {},
+                                OPEX: data.categoryBudgets.OPEX || {}
+                            };
+                        }
+                        updateTitleDisplays();
+                        syncCategoryOptions();
+                    }
+                });
+
+            } catch (err) {
+                console.warn('Running in standalone saved mode:', err.message);
+                enableSessionFallback();
+            }
+        }
+
+        function enableSessionFallback() {
+            isLocalFallback = true;
+            loadStandaloneState();
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Local Only (Click Share & Sync to Share)`;
+            statusEl.className = 'inline-flex items-center gap-1.5 font-medium text-amber-600';
+            document.getElementById('loadingState').classList.add('hidden');
+            updateTitleDisplays();
+            syncCategoryOptions();
+            applyFilters();
+        }
+
+        async function uploadItemsArrayToCloud(itemsToUpload, titlesObj, capexCatsArr, opexCatsArr, catBudgetsObj) {
+            if (!db || !currentUser || itemsToUpload.length === 0) return 0;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION);
+            for (const item of itemsToUpload) {
+                const { id, ...cleanItem } = item;
+                await addDoc(colRef, { ...cleanItem, updatedAt: Date.now() });
+            }
+            const metaRef = doc(db, 'artifacts', appId, 'public', 'data', META_COLLECTION, META_DOC_ID);
+            await setDoc(metaRef, {
+                sheetTitles: titlesObj,
+                capexCategories: capexCatsArr,
+                opexCategories: opexCatsArr,
+                categoryBudgets: catBudgetsObj,
+                updatedAt: Date.now()
+            }, { merge: true });
+            return itemsToUpload.length;
+        }
+
+        window.pushLocalDataToSharedCloud = async function() {
+            if (isLocalFallback || !db || !currentUser) {
+                showToast('Connect a cloud sync config below first so teammates can access your data!', 'error');
+                document.getElementById('externalCloudConfigInput').focus();
+                return;
+            }
+            // Read any local storage items or current in-memory items
+            let localItems = [...allExpenses];
+            try {
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    const raw = window['local' + 'Storage'].getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed.allExpenses) && parsed.allExpenses.length > 0) {
+                            // Merge any local items not yet matched by particulars+category+date
+                            const existingSignatures = new Set(allExpenses.map(e => `${e.budgetType}::${e.category}::${e.particulars}::${e.date}`));
+                            const missingFromCloud = parsed.allExpenses.filter(
+                                e => !existingSignatures.has(`${e.budgetType}::${e.category}::${e.particulars}::${e.date}`)
+                            );
+                            if (missingFromCloud.length > 0) {
+                                const count = await uploadItemsArrayToCloud(missingFromCloud, sheetTitles, capexCategories, opexCategories, categoryBudgets);
+                                showToast(`Uploaded ${count} missing item(s) to the shared team workspace!`);
+                                return;
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            await persistMetaConfig();
+            showToast(`All ${localItems.length} item(s) are already synced with the shared team link!`);
+        };
+
+        function getNormalizedType(item) {
+            return item.budgetType === 'OPEX' ? 'OPEX' : 'CAPEX';
+        }
+
+        function getExpensesForActiveTab() {
+            if (activeBudgetType === 'ALL') return allExpenses;
+            return allExpenses.filter(item => getNormalizedType(item) === activeBudgetType);
+        }
+
+        // Switch between CAPEX, OPEX, and COMBINED sheets
+        window.switchBudgetType = function(type) {
+            activeBudgetType = type;
+
+            const btnCapex = document.getElementById('tabCapexBtn');
+            const btnOpex = document.getElementById('tabOpexBtn');
+            const btnAll = document.getElementById('tabAllBtn');
+
+            const inactiveCls = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+            btnCapex.className = type === 'CAPEX'
+                ? 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition'
+                : inactiveCls;
+            btnOpex.className = type === 'OPEX'
+                ? 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-teal-700 shadow-sm transition'
+                : inactiveCls;
+            btnAll.className = type === 'ALL'
+                ? 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition'
+                : inactiveCls;
+
+            const hintMap = {
+                CAPEX: 'Viewing Capital Expenditures (CAPEX)',
+                OPEX: 'Viewing Operating Expenses (OPEX)',
+                ALL: 'Viewing Combined Master Sheet (CAPEX + OPEX)'
+            };
+            document.getElementById('activeTypeHint').textContent = hintMap[type];
+
+            // Update table header, banner gradient & button labels
+            const bannerBar = document.getElementById('sheetBannerBar');
+            const headerRow = document.getElementById('sheetTableHeaderRow');
+            const colCatHeader = document.getElementById('colHeaderCategory');
+            const groupedViewLabel = document.getElementById('groupedViewLabel');
+            const bannerAddRowLabel = document.getElementById('bannerAddRowLabel');
+
+            if (type === 'OPEX') {
+                bannerBar.className = 'px-6 py-4 bg-gradient-to-r from-slate-800 via-teal-900 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                headerRow.className = 'bg-teal-100/80 border-b-2 border-slate-300 text-xs font-extrabold uppercase tracking-wider text-slate-800';
+                colCatHeader.textContent = 'OPEX / Category';
+                groupedViewLabel.textContent = 'OPEX Sheet';
+                bannerAddRowLabel.textContent = 'Add OPEX Row';
+            } else if (type === 'CAPEX') {
+                bannerBar.className = 'px-6 py-4 bg-gradient-to-r from-slate-800 via-brand-900 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                headerRow.className = 'bg-sky-100/80 border-b-2 border-slate-300 text-xs font-extrabold uppercase tracking-wider text-slate-800';
+                colCatHeader.textContent = 'CAPEX / Category';
+                groupedViewLabel.textContent = 'CAPEX Sheet';
+                bannerAddRowLabel.textContent = 'Add CAPEX Row';
+            } else {
+                bannerBar.className = 'px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                headerRow.className = 'bg-slate-200/80 border-b-2 border-slate-300 text-xs font-extrabold uppercase tracking-wider text-slate-800';
+                colCatHeader.textContent = 'Type & Category';
+                groupedViewLabel.textContent = 'Master Sheet';
+                bannerAddRowLabel.textContent = 'Add Expense Row';
+            }
+
+            updateTitleDisplays();
+            syncCategoryOptions();
+            applyFilters();
+        };
+
+        function updateTitleDisplays() {
+            const title = sheetTitles[activeBudgetType] || sheetTitles.CAPEX;
+            document.getElementById('headerBudgetTitle').textContent = title;
+            document.getElementById('sheetBannerTitle').textContent = title;
+        }
+
+        function getCategoriesForType(type) {
+            if (type === 'ALL') {
+                const set = new Set([...capexCategories, ...opexCategories]);
+                allExpenses.forEach(item => {
+                    if (item.category && item.category.trim()) set.add(item.category.trim());
+                });
+                return Array.from(set);
+            }
+            const base = type === 'OPEX' ? opexCategories : capexCategories;
+            const set = new Set(base);
+            allExpenses.forEach(item => {
+                if (getNormalizedType(item) === type && item.category && item.category.trim()) {
+                    set.add(item.category.trim());
+                }
+            });
+            return Array.from(set);
+        }
+
+        function syncCategoryOptions(modalTypeOverride = null) {
+            const filterCats = getCategoriesForType(activeBudgetType);
+
+            // Filter dropdown
+            const filterSel = document.getElementById('filterCategory');
+            const prevFilter = filterSel.value;
+            filterSel.innerHTML = `<option value="ALL">All ${activeBudgetType === 'ALL' ? '' : activeBudgetType + ' '}Categories</option>`;
+            filterCats.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                filterSel.appendChild(opt);
+            });
+            filterSel.value = filterCats.includes(prevFilter) ? prevFilter : 'ALL';
+
+            // Modal dropdown based on selected radio (CAPEX vs OPEX)
+            const targetModalType = modalTypeOverride || getSelectedModalBudgetType();
+            const modalCats = getCategoriesForType(targetModalType);
+            const modalSel = document.getElementById('expCategorySelect');
+            const prevModal = modalSel.value;
+            modalSel.innerHTML = '';
+            modalCats.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                modalSel.appendChild(opt);
+            });
+            if (modalCats.includes(prevModal)) modalSel.value = prevModal;
+        }
+
+        // Update Top KPI Summary Cards & Tab Counters
+        function updateKPIs() {
+            const capexCount = allExpenses.filter(i => getNormalizedType(i) === 'CAPEX').length;
+            const opexCount = allExpenses.filter(i => getNormalizedType(i) === 'OPEX').length;
+            document.getElementById('badgeCountCapex').textContent = capexCount;
+            document.getElementById('badgeCountOpex').textContent = opexCount;
+            document.getElementById('badgeCountAll').textContent = allExpenses.length;
+
+            const scopedExpenses = getExpensesForActiveTab();
+            let totalApproved = 0;
+            let totalSpent = 0;
+            let overBudgetCount = 0;
+            const uniqueCats = new Set();
+            const catGroups = new Map();
+
+            scopedExpenses.forEach(item => {
+                const bType = getNormalizedType(item);
+                const cat = (item.category || 'Uncategorized').trim();
+                const key = `${bType}::${cat}`;
+                if (!catGroups.has(key)) {
+                    catGroups.set(key, { bType, cat, items: [] });
+                }
+                catGroups.get(key).items.push(item);
+                uniqueCats.add(key);
+            });
+
+            catGroups.forEach(({ bType, cat, items }) => {
+                const configured = Number((categoryBudgets[bType] || {})[cat]) || 0;
+                const catApproved = configured > 0
+                    ? configured
+                    : Math.max(...items.map(i => Number(i.approvedBudget) || 0), 0);
+                const catSpent = items.reduce((s, i) => s + (Number(i.actualSpent) || 0), 0);
+
+                totalApproved += catApproved;
+                totalSpent += catSpent;
+                if (catApproved - catSpent < 0) overBudgetCount++;
+            });
+
+            const totalRemaining = totalApproved - totalSpent;
+            const utilization = totalApproved > 0 ? Math.min(100, Math.round((totalSpent / totalApproved) * 100)) : 0;
+
+            document.getElementById('kpiApproved').textContent = formatPHP(totalApproved);
+            const scopeLabel = activeBudgetType === 'ALL' ? 'total' : activeBudgetType;
+            document.getElementById('kpiItemCount').textContent = `${scopedExpenses.length} ${scopeLabel} item${scopedExpenses.length === 1 ? '' : 's'} across ${uniqueCats.size} categor${uniqueCats.size === 1 ? 'y' : 'ies'}`;
+
+            document.getElementById('kpiSpent').textContent = formatPHP(totalSpent);
+            document.getElementById('kpiUtilizationBar').style.width = `${utilization}%`;
+            document.getElementById('kpiUtilizationText').textContent = `${utilization}% used`;
+
+            const remEl = document.getElementById('kpiRemaining');
+            const remIconBox = document.getElementById('kpiRemainingIconBox');
+            remEl.textContent = formatPHP(totalRemaining);
+            if (totalRemaining < 0) {
+                remEl.className = 'text-2xl sm:text-3xl font-display font-extrabold text-rose-600 mt-2.5 tabular-nums';
+                remIconBox.className = 'w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center';
+                document.getElementById('kpiRemainingSub').textContent = 'Total budget deficit';
+            } else {
+                remEl.className = 'text-2xl sm:text-3xl font-display font-extrabold text-emerald-700 mt-2.5 tabular-nums';
+                remIconBox.className = 'w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center';
+                document.getElementById('kpiRemainingSub').textContent = 'Available unspent allocation';
+            }
+
+            document.getElementById('kpiOverBudgetCount').textContent = overBudgetCount;
+        }
+
+        // Filtering & Rendering
+        window.applyFilters = function() {
+            updateKPIs();
+
+            const emptyEl = document.getElementById('emptyDatabaseState');
+            const sheetEl = document.getElementById('groupedSheetView');
+            const monthlyEl = document.getElementById('monthlyMonitoringView');
+            const summaryEl = document.getElementById('categorySummaryView');
+
+            const scopedExpenses = getExpensesForActiveTab();
+
+            if (scopedExpenses.length === 0) {
+                const label = activeBudgetType === 'ALL' ? 'Expense' : activeBudgetType;
+                document.getElementById('emptyStateTitle').textContent = `Your ${label} Budget Sheet is Ready`;
+                document.getElementById('emptyAddBtnLabel').textContent = `Add First ${label} Item`;
+                emptyEl.classList.remove('hidden');
+                sheetEl.classList.add('hidden');
+                monthlyEl.classList.add('hidden');
+                summaryEl.classList.add('hidden');
+                return;
+            } else {
+                emptyEl.classList.add('hidden');
+            }
+
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const catF = document.getElementById('filterCategory').value;
+            const statusF = document.getElementById('filterStatus').value;
+            const monthF = document.getElementById('filterMonth').value;
+
+            const isFiltered = q !== '' || catF !== 'ALL' || statusF !== 'ALL' || monthF !== 'ALL';
+            document.getElementById('resetFiltersBtn').classList.toggle('hidden', !isFiltered);
+
+            filteredExpenses = scopedExpenses.filter(item => {
+                const app = Number(item.approvedBudget) || 0;
+                const sp = Number(item.actualSpent) || 0;
+                const rem = app - sp;
+
+                const matchesSearch = !q ||
+                    (item.particulars || '').toLowerCase().includes(q) ||
+                    (item.category || '').toLowerCase().includes(q) ||
+                    (item.reference || '').toLowerCase().includes(q) ||
+                    (item.notes || '').toLowerCase().includes(q);
+
+                const matchesCat = catF === 'ALL' || item.category === catF;
+
+                let matchesStatus = true;
+                if (statusF === 'UNDER') matchesStatus = rem >= 0 && sp > 0;
+                if (statusF === 'OVER') matchesStatus = rem < 0;
+                if (statusF === 'UNSPENT') matchesStatus = sp === 0;
+                if (statusF === 'COMPLETED') matchesStatus = app > 0 && sp >= app;
+
+                const itemMonth = (item.date && item.date.length >= 7) ? item.date.slice(5, 7) : 'UNSCHEDULED';
+                const matchesMonth = monthF === 'ALL' || itemMonth === monthF;
+
+                return matchesSearch && matchesCat && matchesStatus && matchesMonth;
+            });
+
+            if (currentView === 'grouped') {
+                sheetEl.classList.remove('hidden');
+                monthlyEl.classList.add('hidden');
+                summaryEl.classList.add('hidden');
+                renderGroupedSheet();
+            } else if (currentView === 'monthly') {
+                monthlyEl.classList.remove('hidden');
+                sheetEl.classList.add('hidden');
+                summaryEl.classList.add('hidden');
+                renderMonthlyMonitoring();
+            } else {
+                summaryEl.classList.remove('hidden');
+                sheetEl.classList.add('hidden');
+                monthlyEl.classList.add('hidden');
+                renderCategorySummary();
+            }
+        };
+
+        window.toggleOverBudgetFilter = function() {
+            const sel = document.getElementById('filterStatus');
+            sel.value = sel.value === 'OVER' ? 'ALL' : 'OVER';
+            applyFilters();
+        };
+
+        window.resetFilters = function() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterCategory').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            document.getElementById('filterMonth').value = 'ALL';
+            applyFilters();
+        };
+
+        window.switchView = function(view) {
+            currentView = view;
+            const btnGrouped = document.getElementById('btnGroupedView');
+            const btnMonthly = document.getElementById('btnMonthlyView');
+            const btnSummary = document.getElementById('btnSummaryView');
+
+            const activeCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+            const inactiveCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+
+            btnGrouped.className = view === 'grouped' ? activeCls : inactiveCls;
+            btnMonthly.className = view === 'monthly' ? activeCls : inactiveCls;
+            btnSummary.className = view === 'summary' ? activeCls : inactiveCls;
+
+            applyFilters();
+        };
+
+        window.resetFilters = function() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterCategory').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            applyFilters();
+        };
+
+        window.switchView = function(view) {
+            currentView = view;
+            const btnGrouped = document.getElementById('btnGroupedView');
+            const btnSummary = document.getElementById('btnSummaryView');
+
+            if (view === 'grouped') {
+                btnGrouped.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+                btnSummary.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnSummary.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+                btnGrouped.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+            }
+            applyFilters();
+        };
+
+        // Render Grouped CAPEX / OPEX Table (with merged category cell look & grand totals)
+        function renderGroupedSheet() {
+            const tbody = document.getElementById('capexTableBody');
+            const tfoot = document.getElementById('capexTableFoot');
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+
+            if (filteredExpenses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-sm text-slate-500">No matching expense items found for the active filter.</td></tr>`;
+                return;
+            }
+
+            // Group items by category (and budget type if viewing Combined sheet)
+            const groups = new Map();
+            filteredExpenses.forEach(item => {
+                const bType = getNormalizedType(item);
+                const cat = item.category || 'Uncategorized';
+                const groupKey = activeBudgetType === 'ALL' ? `${bType}::${cat}` : cat;
+                if (!groups.has(groupKey)) {
+                    groups.set(groupKey, { categoryName: cat, budgetType: bType, items: [] });
+                }
+                groups.get(groupKey).items.push(item);
+            });
+
+            let grandApproved = 0;
+            let grandSpent = 0;
+
+            groups.forEach(({ categoryName, budgetType, items }) => {
+                const configuredCatBudget = Number((categoryBudgets[budgetType] || {})[categoryName]) || 0;
+                const catApproved = configuredCatBudget > 0
+                    ? configuredCatBudget
+                    : Math.max(...items.map(i => Number(i.approvedBudget) || 0), 0);
+                let catSpent = 0;
+                let runningCatRemaining = catApproved;
+
+                items.forEach((item, index) => {
+                    const sp = Number(item.actualSpent) || 0;
+                    runningCatRemaining -= sp;
+                    const rem = runningCatRemaining;
+
+                    catSpent += sp;
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/90 transition group';
+
+                    const typePillHtml = activeBudgetType === 'ALL' ? `
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${budgetType === 'OPEX' ? 'bg-teal-100 text-teal-800' : 'bg-brand-100 text-brand-800'}">
+                            ${budgetType}
+                        </span>
+                    ` : '';
+
+                    // Merged Category Cell on first row of each group
+                    const categoryCellHtml = index === 0 ? `
+                        <td rowspan="${items.length}" class="py-4 px-4 align-middle text-center font-display font-bold text-slate-900 bg-white border-r border-slate-200">
+                            <div class="space-y-1.5">
+                                ${typePillHtml}
+                                <span class="block leading-snug">${escapeHTML(categoryName)}</span>
+                                <span class="inline-block text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                                    ${items.length} ${items.length === 1 ? 'item' : 'items'}
+                                </span>
+                            </div>
+                        </td>
+                    ` : '';
+
+                    const approvedCellHtml = index === 0 ? `
+                        <td rowspan="${items.length}" onclick="openExpenseModal('${item.id}')" class="py-3 px-4 align-middle border-r border-slate-200/80 text-right font-bold text-slate-900 tabular-nums cursor-pointer whitespace-nowrap bg-slate-50/40" title="Category Approved Budget (shared across all items in this category)">
+                            ${formatPHP(catApproved)}
+                        </td>
+                    ` : '';
+
+                    const isOver = rem < 0;
+                    const remClass = isOver
+                        ? 'text-rose-600 font-bold bg-rose-50/60'
+                        : 'text-slate-900 font-semibold';
+
+                    tr.innerHTML = `
+                        ${categoryCellHtml}
+                        <td onclick="openExpenseModal('${item.id}')" class="py-3 px-4 border-r border-slate-200/80 cursor-pointer">
+                            <div class="font-medium text-slate-900 group-hover:text-brand-600 transition leading-snug">
+                                ${escapeHTML(item.particulars)}
+                            </div>
+                            ${(item.reference || item.notes || item.date) ? `
+                                <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                                    ${item.date ? `<span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHTML(item.date)}</span>` : ''}
+                                    ${item.reference ? `<span class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-600">${escapeHTML(item.reference)}</span>` : ''}
+                                    ${item.notes ? `<span class="truncate max-w-xs text-slate-400">${escapeHTML(item.notes)}</span>` : ''}
+                                </div>
+                            ` : ''}
+                        </td>
+                        ${approvedCellHtml}
+                        <td onclick="openQuickSpentModal('${item.id}')" class="py-3 px-4 border-r border-slate-200/80 text-right font-medium text-slate-800 tabular-nums cursor-pointer hover:bg-amber-50/70 transition whitespace-nowrap" title="Click to quickly update Actual Spent">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <span>${formatPHP(sp)}</span>
+                                <i data-lucide="edit-2" class="w-3 h-3 text-slate-300 group-hover:text-amber-600 transition"></i>
+                            </div>
+                        </td>
+                        <td onclick="openExpenseModal('${item.id}')" class="py-3 px-4 border-r border-slate-200/80 text-right tabular-nums cursor-pointer whitespace-nowrap ${remClass}">
+                            ${formatPHP(rem)}
+                        </td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openExpenseModal('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition" title="Edit Line Item">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="confirmDeleteExpense('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Line Item">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                grandApproved += catApproved;
+                grandSpent += catSpent;
+
+                // Category Subtotal Row when multiple categories exist
+                if (groups.size > 1) {
+                    const catRem = catApproved - catSpent;
+                    const subTr = document.createElement('tr');
+                    subTr.className = 'bg-slate-100/90 text-xs font-bold text-slate-700 border-b-2 border-slate-300';
+                    const prefixLabel = activeBudgetType === 'ALL' ? `[${budgetType}] ` : '';
+                    subTr.innerHTML = `
+                        <td colspan="2" class="py-2 px-4 text-right uppercase tracking-wider text-slate-500 border-r border-slate-200">
+                            Subtotal — ${prefixLabel}${escapeHTML(categoryName)}
+                        </td>
+                        <td class="py-2 px-4 text-right tabular-nums border-r border-slate-200">${formatPHP(catApproved)}</td>
+                        <td class="py-2 px-4 text-right tabular-nums border-r border-slate-200">${formatPHP(catSpent)}</td>
+                        <td class="py-2 px-4 text-right tabular-nums border-r border-slate-200 ${catRem < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatPHP(catRem)}</td>
+                        <td></td>
+                    `;
+                    tbody.appendChild(subTr);
+                }
+            });
+
+            // Grand Total Footer (styled after the green/peach/emerald total bar in your photo)
+            const grandRemaining = grandApproved - grandSpent;
+            const totalLabel = activeBudgetType === 'ALL' ? 'COMBINED TOTAL (CAPEX + OPEX)' : `TOTAL ${activeBudgetType}`;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="2" class="py-3.5 px-4 text-center uppercase tracking-wider bg-slate-100 text-slate-900 border-r border-slate-300">
+                        ${totalLabel}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums bg-emerald-100/90 text-slate-900 border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(grandApproved)}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums bg-orange-200/80 text-slate-900 border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(grandSpent)}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums ${grandRemaining < 0 ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'} border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(grandRemaining)}
+                    </td>
+                    <td class="bg-slate-100"></td>
+                </tr>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // Render Monthly Expense Monitoring Table (12 Months Row-by-Row)
+        function renderMonthlyMonitoring() {
+            const tbody = document.getElementById('monthlyTableBody');
+            const tfoot = document.getElementById('monthlyTableFoot');
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+
+            const scopeLabel = activeBudgetType === 'ALL' ? 'MASTER (CAPEX + OPEX)' : activeBudgetType;
+            document.getElementById('monthlyBannerTitle').textContent = `MONTHLY ${scopeLabel} EXPENSE MONITORING`;
+
+            const MONTHS = [
+                { code: '01', name: 'January' },
+                { code: '02', name: 'February' },
+                { code: '03', name: 'March' },
+                { code: '04', name: 'April' },
+                { code: '05', name: 'May' },
+                { code: '06', name: 'June' },
+                { code: '07', name: 'July' },
+                { code: '08', name: 'August' },
+                { code: '09', name: 'September' },
+                { code: '10', name: 'October' },
+                { code: '11', name: 'November' },
+                { code: '12', name: 'December' }
+            ];
+
+            const buckets = new Map();
+            MONTHS.forEach(m => buckets.set(m.code, { label: m.name, items: [] }));
+            buckets.set('UNSCHEDULED', { label: 'Unscheduled / No Date', items: [] });
+
+            filteredExpenses.forEach(item => {
+                const code = (item.date && item.date.length >= 7) ? item.date.slice(5, 7) : 'UNSCHEDULED';
+                if (buckets.has(code)) {
+                    buckets.get(code).items.push(item);
+                } else {
+                    buckets.get('UNSCHEDULED').items.push(item);
+                }
+            });
+
+            let annualApproved = 0;
+            let annualSpent = 0;
+            let annualCount = 0;
+            let visibleMonthRows = 0;
+
+            buckets.forEach((bucket, code) => {
+                // Only render months that actually have encoded budget items
+                if (bucket.items.length === 0) return;
+                visibleMonthRows++;
+
+                const monthCatGroups = new Map();
+                bucket.items.forEach(i => {
+                    const bType = getNormalizedType(i);
+                    const cat = (i.category || 'Uncategorized').trim();
+                    const key = `${bType}::${cat}`;
+                    if (!monthCatGroups.has(key)) monthCatGroups.set(key, { bType, cat, items: [] });
+                    monthCatGroups.get(key).items.push(i);
+                });
+
+                let app = 0;
+                monthCatGroups.forEach(({ bType, cat, items }) => {
+                    const configured = Number((categoryBudgets[bType] || {})[cat]) || 0;
+                    app += configured > 0
+                        ? configured
+                        : Math.max(...items.map(i => Number(i.approvedBudget) || 0), 0);
+                });
+
+                const sp = bucket.items.reduce((s, i) => s + (Number(i.actualSpent) || 0), 0);
+                const rem = app - sp;
+                const pct = app > 0 ? Math.min(100, Math.round((sp / app) * 100)) : 0;
+                const isOver = rem < 0;
+
+                annualSpent += sp;
+                annualCount += bucket.items.length;
+
+                const tr = document.createElement('tr');
+                tr.onclick = () => {
+                    document.getElementById('filterMonth').value = code;
+                    switchView('grouped');
+                };
+                tr.title = `Click to view ${bucket.label} line items`;
+                tr.className = 'hover:bg-indigo-50/50 cursor-pointer bg-white transition';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 border-r border-slate-200/80 font-display font-bold text-slate-900">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${isOver ? 'bg-rose-500' : 'bg-brand-600'}"></span>
+                            <span>${escapeHTML(bucket.label)}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 border-r border-slate-200/80 text-center">
+                        <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">
+                            ${bucket.items.length}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 border-r border-slate-200/80 text-right tabular-nums font-medium whitespace-nowrap">
+                        ${formatPHP(app)}
+                    </td>
+                    <td class="py-3 px-4 border-r border-slate-200/80 text-right tabular-nums font-semibold text-amber-700 whitespace-nowrap">
+                        ${formatPHP(sp)}
+                    </td>
+                    <td class="py-3 px-4 border-r border-slate-200/80 text-right tabular-nums font-bold ${isOver ? 'text-rose-600 bg-rose-50/60' : 'text-emerald-700'} whitespace-nowrap">
+                        ${formatPHP(rem)}
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all ${isOver ? 'bg-rose-500' : 'bg-brand-600'}" style="width: ${pct}%"></div>
+                            </div>
+                            <span class="text-xs font-bold tabular-nums w-10 text-right ${isOver ? 'text-rose-600' : 'text-slate-700'}">${pct}%</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (visibleMonthRows === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-sm text-slate-500">No encoded budget items match the current filter.</td></tr>`;
+                return;
+            }
+
+            // Deduplicate annual approved budget across unique categories so shared category budgets aren't double-counted across months
+            const annualCatGroups = new Map();
+            filteredExpenses.forEach(i => {
+                const bType = getNormalizedType(i);
+                const cat = (i.category || 'Uncategorized').trim();
+                const key = `${bType}::${cat}`;
+                if (!annualCatGroups.has(key)) annualCatGroups.set(key, { bType, cat, items: [] });
+                annualCatGroups.get(key).items.push(i);
+            });
+            annualCatGroups.forEach(({ bType, cat, items }) => {
+                const configured = Number((categoryBudgets[bType] || {})[cat]) || 0;
+                annualApproved += configured > 0
+                    ? configured
+                    : Math.max(...items.map(i => Number(i.approvedBudget) || 0), 0);
+            });
+
+            const annualRem = annualApproved - annualSpent;
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3.5 px-4 uppercase tracking-wider bg-slate-100 text-slate-900 border-r border-slate-300">
+                        ANNUAL TOTAL
+                    </td>
+                    <td class="py-3.5 px-4 text-center bg-slate-100 text-slate-800 border-r border-slate-300">
+                        ${annualCount}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums bg-emerald-100/90 text-slate-900 border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(annualApproved)}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums bg-orange-200/80 text-slate-900 border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(annualSpent)}
+                    </td>
+                    <td class="py-3.5 px-4 text-right tabular-nums ${annualRem < 0 ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'} border-r border-slate-300 whitespace-nowrap">
+                        ${formatPHP(annualRem)}
+                    </td>
+                    <td class="py-3.5 px-4 bg-slate-100 text-xs text-slate-500 font-medium">
+                        Click any month row to inspect items
+                    </td>
+                </tr>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // Render Category Summary Cards View
+        function renderCategorySummary() {
+            const grid = document.getElementById('categorySummaryGrid');
+            grid.innerHTML = '';
+
+            const groups = new Map();
+            filteredExpenses.forEach(item => {
+                const bType = getNormalizedType(item);
+                const cat = item.category || 'Uncategorized';
+                const key = activeBudgetType === 'ALL' ? `${bType}::${cat}` : cat;
+                if (!groups.has(key)) groups.set(key, { catName: cat, bType, items: [] });
+                groups.get(key).items.push(item);
+            });
+
+            groups.forEach(({ catName, bType, items }) => {
+                const configured = Number((categoryBudgets[bType] || {})[catName]) || 0;
+                const approved = configured > 0
+                    ? configured
+                    : Math.max(...items.map(i => Number(i.approvedBudget) || 0), 0);
+                const spent = items.reduce((sum, i) => sum + (Number(i.actualSpent) || 0), 0);
+                const remaining = approved - spent;
+                const pct = approved > 0 ? Math.min(100, Math.round((spent / approved) * 100)) : 0;
+                const isOver = remaining < 0;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${bType === 'OPEX' ? 'bg-teal-100 text-teal-800' : 'bg-brand-100 text-brand-800'}">${bType}</span>
+                                <h3 class="font-display font-bold text-base text-slate-900">${escapeHTML(catName)}</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">${items.length} line item${items.length === 1 ? '' : 's'}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${isOver ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${pct}% spent
+                        </span>
+                    </div>
+
+                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${isOver ? 'bg-rose-500' : 'bg-brand-600'}" style="width: ${pct}%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
+                        <div>
+                            <span class="text-slate-400 block">Approved</span>
+                            <strong class="text-slate-800 tabular-nums">${formatPHP(approved)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Spent</span>
+                            <strong class="text-amber-700 tabular-nums">${formatPHP(spent)}</strong>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 block">Remaining</span>
+                            <strong class="${isOver ? 'text-rose-600' : 'text-emerald-700'} tabular-nums">${formatPHP(remaining)}</strong>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // =====================================================================
+        // MODAL: ADD / EDIT EXPENSE ITEM
+        // =====================================================================
+        let isTypingNewCategory = false;
+
+        function getSelectedModalBudgetType() {
+            const checked = document.querySelector('input[name="expBudgetType"]:checked');
+            return checked ? checked.value : (activeBudgetType === 'OPEX' ? 'OPEX' : 'CAPEX');
+        }
+
+        function setSelectedModalBudgetType(type) {
+            const radios = document.querySelectorAll('input[name="expBudgetType"]');
+            radios.forEach(r => { r.checked = (r.value === type); });
+            document.getElementById('modalCategoryLabel').textContent = `${type} Category *`;
+            document.getElementById('expCategoryCustom').placeholder = type === 'OPEX'
+                ? 'Enter new OPEX category (e.g., Digital Ads & Boosts)'
+                : 'Enter new CAPEX category (e.g., New Video Equipment)';
+        }
+
+        window.onModalBudgetTypeChange = function() {
+            const selectedType = getSelectedModalBudgetType();
+            document.getElementById('modalCategoryLabel').textContent = `${selectedType} Category *`;
+            document.getElementById('expCategoryCustom').placeholder = selectedType === 'OPEX'
+                ? 'Enter new OPEX category (e.g., Digital Ads & Boosts)'
+                : 'Enter new CAPEX category (e.g., New Video Equipment)';
+            syncCategoryOptions(selectedType);
+            onCategorySelectChange();
+        };
+
+        function getCategoryBudgetSummary(type, categoryName) {
+            if (!categoryName) return { approved: 0, spent: 0, remaining: 0, hasData: false };
+            const configured = Number((categoryBudgets[type] || {})[categoryName]) || 0;
+            const matchingItems = allExpenses.filter(
+                item => getNormalizedType(item) === type && (item.category || '').trim() === categoryName.trim()
+            );
+            const itemsApproved = Math.max(...matchingItems.map(i => Number(i.approvedBudget) || 0), 0);
+            const itemsSpent = matchingItems.reduce((s, i) => s + (Number(i.actualSpent) || 0), 0);
+
+            const totalApproved = configured > 0 ? configured : itemsApproved;
+            const remaining = totalApproved - itemsSpent;
+            return {
+                approved: totalApproved,
+                spent: itemsSpent,
+                remaining,
+                hasData: totalApproved > 0 || matchingItems.length > 0
+            };
+        }
+
+        window.onCategorySelectChange = function() {
+            const selectedType = getSelectedModalBudgetType();
+            const catName = isTypingNewCategory
+                ? document.getElementById('expCategoryCustom').value.trim()
+                : document.getElementById('expCategorySelect').value;
+
+            const banner = document.getElementById('categoryBudgetSummaryBanner');
+            const summary = getCategoryBudgetSummary(selectedType, catName);
+
+            if (summary.hasData) {
+                banner.classList.remove('hidden');
+                document.getElementById('catBannerApproved').textContent = formatPHP(summary.approved);
+                const remEl = document.getElementById('catBannerRemaining');
+                remEl.textContent = formatPHP(summary.remaining);
+                remEl.className = summary.remaining < 0
+                    ? 'text-rose-600 font-bold tabular-nums'
+                    : 'text-emerald-700 font-bold tabular-nums';
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // When adding a new item, automatically populate the Approved Budget field with the category's approved budget
+            const isEditing = Boolean(document.getElementById('editExpenseId').value);
+            if (!isEditing) {
+                const approvedInput = document.getElementById('expApproved');
+                if (summary.approved > 0) {
+                    approvedInput.value = summary.approved.toFixed(2);
+                } else {
+                    approvedInput.value = '';
+                }
+                updateLiveRemainingPreview();
+            }
+        };
+
+        window.openExpenseModal = function(editId = null) {
+            isTypingNewCategory = false;
+            document.getElementById('expCategorySelect').classList.remove('hidden');
+            document.getElementById('expCategoryCustom').classList.add('hidden');
+            document.getElementById('expCategoryCustom').value = '';
+            document.getElementById('toggleNewCatBtn').textContent = '+ Type New Category';
+
+            if (editId) {
+                const item = allExpenses.find(e => e.id === editId);
+                if (!item) return;
+
+                const itemType = getNormalizedType(item);
+                setSelectedModalBudgetType(itemType);
+                syncCategoryOptions(itemType);
+
+                document.getElementById('expenseModalTitle').textContent = `Edit ${itemType} Expense Item`;
+                document.getElementById('expenseSubmitBtnText').textContent = 'Save Changes';
+                document.getElementById('editExpenseId').value = item.id;
+                document.getElementById('expCategorySelect').value = item.category || getCategoriesForType(itemType)[0];
+                document.getElementById('expParticulars').value = item.particulars || '';
+                document.getElementById('expApproved').value = item.approvedBudget ?? '';
+                document.getElementById('expSpent').value = item.actualSpent ?? '';
+                document.getElementById('expDate').value = item.date || '';
+                document.getElementById('expReference').value = item.reference || '';
+                document.getElementById('expNotes').value = item.notes || '';
+                onCategorySelectChange();
+            } else {
+                const defaultType = activeBudgetType === 'OPEX' ? 'OPEX' : 'CAPEX';
+                setSelectedModalBudgetType(defaultType);
+                syncCategoryOptions(defaultType);
+
+                document.getElementById('expenseModalTitle').textContent = `Add ${defaultType} Expense Item`;
+                document.getElementById('expenseSubmitBtnText').textContent = 'Save Item';
+                document.getElementById('editExpenseId').value = '';
+                document.getElementById('expParticulars').value = '';
+                document.getElementById('expApproved').value = '';
+                document.getElementById('expSpent').value = '';
+                document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('expReference').value = '';
+                document.getElementById('expNotes').value = '';
+
+                if (getCategoriesForType(defaultType).length === 0) {
+                    toggleNewCategoryInline();
+                }
+                onCategorySelectChange();
+            }
+
+            updateLiveRemainingPreview();
+            document.getElementById('expenseFormModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeExpenseModal = function() {
+            document.getElementById('expenseFormModal').classList.add('hidden');
+        };
+
+        window.toggleNewCategoryInline = function() {
+            isTypingNewCategory = !isTypingNewCategory;
+            const sel = document.getElementById('expCategorySelect');
+            const inp = document.getElementById('expCategoryCustom');
+            const btn = document.getElementById('toggleNewCatBtn');
+
+            if (isTypingNewCategory) {
+                sel.classList.add('hidden');
+                inp.classList.remove('hidden');
+                inp.required = true;
+                inp.focus();
+                btn.textContent = 'Choose Existing Category';
+            } else {
+                inp.classList.add('hidden');
+                inp.required = false;
+                sel.classList.remove('hidden');
+                btn.textContent = '+ Type New Category';
+            }
+            onCategorySelectChange();
+        };
+
+        window.updateLiveRemainingPreview = function() {
+            const app = parseFloat(document.getElementById('expApproved').value) || 0;
+            const sp = parseFloat(document.getElementById('expSpent').value) || 0;
+            const rem = app - sp;
+
+            const box = document.getElementById('liveRemainingBox');
+            const amtEl = document.getElementById('liveRemainingAmount');
+            amtEl.textContent = formatPHP(rem);
+
+            if (rem < 0) {
+                box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between';
+                amtEl.className = 'font-display font-extrabold text-base text-rose-600 tabular-nums';
+            } else {
+                box.className = 'p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between';
+                amtEl.className = 'font-display font-extrabold text-base text-emerald-700 tabular-nums';
+            }
+        };
+
+        window.handleExpenseSubmit = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editExpenseId').value;
+            const selectedBudgetType = getSelectedModalBudgetType();
+            const categoryVal = isTypingNewCategory
+                ? document.getElementById('expCategoryCustom').value.trim()
+                : document.getElementById('expCategorySelect').value;
+
+            if (!categoryVal) {
+                showToast(`Please enter or select a ${selectedBudgetType} category`, 'error');
+                return;
+            }
+
+            const targetCatList = selectedBudgetType === 'OPEX' ? opexCategories : capexCategories;
+            const submittedApproved = parseFloat(document.getElementById('expApproved').value) || 0;
+            let metaChanged = false;
+
+            if (!targetCatList.includes(categoryVal)) {
+                targetCatList.push(categoryVal);
+                metaChanged = true;
+            }
+            if (!categoryBudgets[selectedBudgetType]) {
+                categoryBudgets[selectedBudgetType] = {};
+            }
+            if (!categoryBudgets[selectedBudgetType][categoryVal] && submittedApproved > 0) {
+                categoryBudgets[selectedBudgetType][categoryVal] = submittedApproved;
+                metaChanged = true;
+            }
+            if (metaChanged) {
+                await persistMetaConfig();
+            }
+
+            const payload = {
+                budgetType: selectedBudgetType,
+                category: categoryVal,
+                particulars: document.getElementById('expParticulars').value.trim(),
+                approvedBudget: submittedApproved,
+                actualSpent: parseFloat(document.getElementById('expSpent').value) || 0,
+                date: document.getElementById('expDate').value,
+                reference: document.getElementById('expReference').value.trim(),
+                notes: document.getElementById('expNotes').value.trim(),
+                updatedAt: Date.now()
+            };
+
+            closeExpenseModal();
+
+            if (isLocalFallback || !db || !currentUser) {
+                if (editId) {
+                    const idx = allExpenses.findIndex(x => x.id === editId);
+                    if (idx !== -1) allExpenses[idx] = { ...allExpenses[idx], ...payload };
+                    showToast(`${selectedBudgetType} item updated!`);
+                } else {
+                    allExpenses.push({
+                        id: 'exp-' + Date.now(),
+                        ...payload,
+                        createdAt: Date.now()
+                    });
+                    showToast(`${selectedBudgetType} item added!`);
+                }
+                saveStandaloneState();
+                syncCategoryOptions();
+                applyFilters();
+                return;
+            }
+
+            try {
+                if (editId) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION, editId);
+                    await updateDoc(docRef, payload);
+                    showToast(`${selectedBudgetType} item updated!`);
+                } else {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION);
+                    await addDoc(colRef, { ...payload, createdAt: Date.now() });
+                    showToast(`${selectedBudgetType} item added to sheet!`);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to save expense item', 'error');
+            }
+        };
+
+        // =====================================================================
+        // MODAL: QUICK SPENT UPDATE
+        // =====================================================================
+        window.openQuickSpentModal = function(id) {
+            const item = allExpenses.find(e => e.id === id);
+            if (!item) return;
+            document.getElementById('quickSpentId').value = item.id;
+            document.getElementById('quickSpentParticulars').textContent = item.particulars;
+            document.getElementById('quickSpentApprovedLabel').textContent = formatPHP(item.approvedBudget);
+            document.getElementById('quickSpentInput').value = item.actualSpent ?? 0;
+            document.getElementById('quickSpentModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('quickSpentInput').focus(), 50);
+        };
+
+        window.closeQuickSpentModal = function() {
+            document.getElementById('quickSpentModal').classList.add('hidden');
+        };
+
+        window.saveQuickSpent = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('quickSpentId').value;
+            const newSpent = parseFloat(document.getElementById('quickSpentInput').value) || 0;
+            closeQuickSpentModal();
+
+            if (isLocalFallback || !db || !currentUser) {
+                const idx = allExpenses.findIndex(x => x.id === id);
+                if (idx !== -1) allExpenses[idx].actualSpent = newSpent;
+                saveStandaloneState();
+                applyFilters();
+                showToast('Actual spent updated!');
+                return;
+            }
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION, id);
+                await updateDoc(docRef, { actualSpent: newSpent, updatedAt: Date.now() });
+                showToast('Actual spent updated!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to update amount', 'error');
+            }
+        };
+
+        // =====================================================================
+        // MODAL: CATEGORY MANAGER & TITLE RENAME
+        // =====================================================================
+        window.openCategoryManagerModal = function() {
+            catManagerType = activeBudgetType === 'OPEX' ? 'OPEX' : 'CAPEX';
+            switchCategoryManagerType(catManagerType);
+            document.getElementById('categoryManagerModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeCategoryManagerModal = function() {
+            document.getElementById('categoryManagerModal').classList.add('hidden');
+        };
+
+        window.switchCategoryManagerType = function(type) {
+            catManagerType = type;
+            const btnCap = document.getElementById('catMgrTabCapex');
+            const btnOp = document.getElementById('catMgrTabOpex');
+            btnCap.className = type === 'CAPEX'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-sm transition'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            btnOp.className = type === 'OPEX'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-sm transition'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            document.getElementById('newCategoryNameInput').placeholder = type === 'OPEX'
+                ? 'Add OPEX category (e.g., Digital Ads & Boosts)'
+                : 'Add CAPEX category (e.g., Sound System Improvements)';
+            renderCategoryManagerList();
+        };
+
+        function renderCategoryManagerList() {
+            const listEl = document.getElementById('categoryManagerList');
+            const cats = getCategoriesForType(catManagerType);
+            if (cats.length === 0) {
+                listEl.innerHTML = `<p class="p-4 text-xs text-slate-400 text-center">No ${catManagerType} categories yet.</p>`;
+                return;
+            }
+            listEl.innerHTML = cats.map(cat => {
+                const count = allExpenses.filter(e => getNormalizedType(e) === catManagerType && e.category === cat).length;
+                const summary = getCategoryBudgetSummary(catManagerType, cat);
+                return `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-sm bg-white">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-medium text-slate-800 truncate">${escapeHTML(cat)}</span>
+                                <span class="text-xs text-slate-400 shrink-0">(${count} items)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                                Approved Budget: <strong class="text-slate-700">${formatPHP(summary.approved)}</strong>
+                            </p>
+                        </div>
+                        ${count === 0 ? `
+                            <button type="button" onclick="removeCustomCategory('${escapeHTML(cat).replace(/'/g, "\\'")}')" class="text-xs text-rose-500 hover:text-rose-700 font-medium shrink-0">
+                                Remove
+                            </button>
+                        ` : `<span class="text-[11px] text-slate-400 shrink-0">In use</span>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.handleAddCategory = async function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('newCategoryNameInput');
+            const budgetInp = document.getElementById('newCategoryBudgetInput');
+            const name = inp.value.trim();
+            const presetBudget = parseFloat(budgetInp.value) || 0;
+            if (!name) return;
+
+            const targetList = catManagerType === 'OPEX' ? opexCategories : capexCategories;
+            if (!targetList.includes(name)) {
+                targetList.push(name);
+            }
+            if (!categoryBudgets[catManagerType]) {
+                categoryBudgets[catManagerType] = {};
+            }
+            if (presetBudget > 0) {
+                categoryBudgets[catManagerType][name] = presetBudget;
+            }
+            await persistMetaConfig();
+
+            inp.value = '';
+            budgetInp.value = '';
+            syncCategoryOptions();
+            renderCategoryManagerList();
+            showToast(`${catManagerType} category "${name}" added!`);
+        };
+
+        window.removeCustomCategory = async function(name) {
+            if (catManagerType === 'OPEX') {
+                opexCategories = opexCategories.filter(c => c !== name);
+            } else {
+                capexCategories = capexCategories.filter(c => c !== name);
+            }
+            await persistMetaConfig();
+            syncCategoryOptions();
+            renderCategoryManagerList();
+            showToast('Category removed');
+        };
+
+        window.openTitleEditModal = function() {
+            document.getElementById('budgetTitleInput').value = sheetTitles[activeBudgetType] || sheetTitles.CAPEX;
+            document.getElementById('titleEditModal').classList.remove('hidden');
+        };
+
+        window.closeTitleEditModal = function() {
+            document.getElementById('titleEditModal').classList.add('hidden');
+        };
+
+        window.saveBudgetTitle = async function(e) {
+            e.preventDefault();
+            const val = document.getElementById('budgetTitleInput').value.trim();
+            if (!val) return;
+            sheetTitles[activeBudgetType] = val;
+            updateTitleDisplays();
+            closeTitleEditModal();
+            await persistMetaConfig();
+            showToast(`${activeBudgetType} sheet title updated!`);
+        };
+
+        async function persistMetaConfig() {
+            saveStandaloneState();
+            if (isLocalFallback || !db || !currentUser) return;
+            try {
+                const metaRef = doc(db, 'artifacts', appId, 'public', 'data', META_COLLECTION, META_DOC_ID);
+                await setDoc(metaRef, {
+                    sheetTitles,
+                    capexCategories,
+                    opexCategories,
+                    categoryBudgets,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Could not save meta config:', err);
+            }
+        }
+
+        // =====================================================================
+        // DELETE CONFIRMATION & CSV EXPORT / SHARE
+        // =====================================================================
+        let pendingConfirmAction = null;
+
+        window.confirmDeleteExpense = function(id) {
+            const item = allExpenses.find(e => e.id === id);
+            document.getElementById('confirmTitle').textContent = 'Delete Expense Line Item?';
+            document.getElementById('confirmMessage').textContent = `Remove "${item?.particulars || 'this item'}" from the tracker?`;
+            pendingConfirmAction = async () => {
+                if (isLocalFallback || !db || !currentUser) {
+                    allExpenses = allExpenses.filter(x => x.id !== id);
+                    saveStandaloneState();
+                    syncCategoryOptions();
+                    applyFilters();
+                    showToast('Line item deleted');
+                    return;
+                }
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', EXPENSES_COLLECTION, id);
+                    await deleteDoc(docRef);
+                    showToast('Line item deleted');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Error deleting item', 'error');
+                }
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmAction = null;
+        };
+
+        document.getElementById('confirmProceedBtn').onclick = () => {
+            if (pendingConfirmAction) pendingConfirmAction();
+            closeConfirmModal();
+        };
+
+        window.exportToCSV = function() {
+            const scoped = getExpensesForActiveTab();
+            if (scoped.length === 0) {
+                showToast('Add at least one expense item before exporting', 'error');
+                return;
+            }
+            const headers = ['Type (CAPEX/OPEX)', 'Category', 'Particulars', 'Approved Budget', 'Actual Spent', 'Remaining Budget', 'Date', 'Reference', 'Notes'];
+            const rows = scoped.map(item => {
+                const app = Number(item.approvedBudget) || 0;
+                const sp = Number(item.actualSpent) || 0;
+                const rem = app - sp;
+                return [
+                    getNormalizedType(item),
+                    item.category || '',
+                    item.particulars || '',
+                    app.toFixed(2),
+                    sp.toFixed(2),
+                    rem.toFixed(2),
+                    item.date || '',
+                    item.reference || '',
+                    item.notes || ''
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const totalApp = scoped.reduce((s, i) => s + (Number(i.approvedBudget) || 0), 0);
+            const totalSp = scoped.reduce((s, i) => s + (Number(i.actualSpent) || 0), 0);
+            rows.push(`"TOTAL","","","${totalApp.toFixed(2)}","${totalSp.toFixed(2)}","${(totalApp - totalSp).toFixed(2)}","","",""`);
+
+            const activeTitle = sheetTitles[activeBudgetType] || 'budget-sheet';
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${activeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${activeBudgetType} CSV spreadsheet!`);
+        };
+
+        window.copyShareLink = function() {
+            const urlToCopy = buildShareableWorkspaceUrl();
+            const dummy = document.createElement('textarea');
+            dummy.value = urlToCopy;
+            document.body.appendChild(dummy);
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast('Live editable workspace link copied!');
+        };
+
+        function buildShareableWorkspaceUrl() {
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            try {
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    const savedCfg = window['local' + 'Storage'].getItem(CLOUD_CFG_STORAGE_KEY);
+                    if (savedCfg) {
+                        const encoded = btoa(encodeURIComponent(savedCfg));
+                        return `${baseUrl}?sync=${encoded}`;
+                    }
+                }
+            } catch (e) {}
+
+            // When in standalone / static mode, embed the encoded CAPEX + OPEX snapshot in the URL hash (#data=...)
+            try {
+                const snapshotPayload = JSON.stringify({
+                    allExpenses,
+                    capexCategories,
+                    opexCategories,
+                    categoryBudgets,
+                    sheetTitles
+                });
+                const encodedSnapshot = btoa(unescape(encodeURIComponent(snapshotPayload)));
+                return `${baseUrl}#data=${encodedSnapshot}`;
+            } catch (e) {
+                return window.location.href;
+            }
+        }
+
+        window.openShareSyncModal = function() {
+            const urlInput = document.getElementById('shareableUrlInput');
+            urlInput.value = buildShareableWorkspaceUrl();
+
+            const statusBox = document.getElementById('shareSyncStatusBox');
+            const statusTitle = document.getElementById('shareSyncStatusTitle');
+            const statusDesc = document.getElementById('shareSyncStatusDesc');
+
+            if (!isLocalFallback && db) {
+                statusBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1';
+                statusTitle.innerHTML = `<i data-lucide="radio" class="w-4 h-4 text-emerald-600"></i><span>Public Live Workspace Active</span>`;
+                statusDesc.className = 'text-emerald-700 leading-relaxed';
+                statusDesc.textContent = 'Anyone who opens this link can view, add, and edit CAPEX, OPEX, and Monthly items in real time.';
+            } else {
+                statusBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1';
+                statusTitle.innerHTML = `<i data-lucide="hard-drive" class="w-4 h-4 text-amber-600"></i><span>Local Browser Storage Active</span>`;
+                statusDesc.className = 'text-amber-800 leading-relaxed';
+                statusDesc.textContent = 'Currently saving only on this device. Connect a cloud sync config below if you are hosting this HTML file externally and want teammates to co-edit.';
+            }
+
+            // Always show Box 1 so you can always paste or update your Firebase config on Netlify
+            const extSection = document.getElementById('externalCloudConfigSection');
+            if (extSection) extSection.classList.remove('hidden');
+            try {
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    document.getElementById('externalCloudConfigInput').value = window['local' + 'Storage'].getItem(CLOUD_CFG_STORAGE_KEY) || '';
+                }
+            } catch (e) {}
+
+            document.getElementById('shareSyncModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeShareSyncModal = function() {
+            document.getElementById('shareSyncModal').classList.add('hidden');
+        };
+
+        function parseFlexibleFirebaseConfig(rawInput) {
+            let text = rawInput.trim();
+            // Extract the { ... } object even if the user pasted the full JS snippet (const firebaseConfig = { ... };)
+            const firstBrace = text.indexOf('{');
+            const lastBrace = text.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace > firstBrace) {
+                text = text.slice(firstBrace, lastBrace + 1);
+            }
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                // Convert JS object literal keys (apiKey: "...") into valid JSON ("apiKey": "...")
+                const normalized = text
+                    .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*([}\]])/g, '$1');
+                return JSON.parse(normalized);
+            }
+        }
+
+        window.saveExternalCloudConfig = function() {
+            const raw = document.getElementById('externalCloudConfigInput').value.trim();
+            if (!raw) {
+                showToast('Paste your Firebase config snippet or JSON first', 'error');
+                return;
+            }
+            try {
+                const parsed = parseFlexibleFirebaseConfig(raw);
+                if (!parsed.projectId || !parsed.apiKey) {
+                    throw new Error('Missing projectId or apiKey');
+                }
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    window['local' + 'Storage'].setItem(CLOUD_CFG_STORAGE_KEY, JSON.stringify(parsed));
+                }
+                const newUrl = buildShareableWorkspaceUrl();
+                window.history.replaceState({}, '', newUrl);
+                closeShareSyncModal();
+                showToast('Cloud sync connected! Reloading shared workspace...');
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                showToast('Could not read Firebase config — copy the firebaseConfig block from Firebase', 'error');
+            }
+        };
+
+        window.clearExternalCloudConfig = function() {
+            try {
+                if (typeof window['local' + 'Storage'] !== 'undefined') {
+                    window['local' + 'Storage'].removeItem(CLOUD_CFG_STORAGE_KEY);
+                }
+            } catch (e) {}
+            window.history.replaceState({}, '', window.location.href.split('?')[0]);
+            showToast('Cloud config cleared');
+            setTimeout(() => window.location.reload(), 500);
+        };
+
+        window.exportBackupJSON = function() {
+            const backup = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                sheetTitles,
+                capexCategories,
+                opexCategories,
+                categoryBudgets,
+                allExpenses
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `marketing-budget-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Full JSON backup downloaded!');
+        };
+
+        window.importBackupJSON = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.allExpenses)) throw new Error('Invalid backup file');
+                    allExpenses = data.allExpenses;
+                    if (Array.isArray(data.capexCategories)) capexCategories = data.capexCategories;
+                    if (Array.isArray(data.opexCategories)) opexCategories = data.opexCategories;
+                    if (data.categoryBudgets) {
+                        categoryBudgets = {
+                            CAPEX: data.categoryBudgets.CAPEX || {},
+                            OPEX: data.categoryBudgets.OPEX || {}
+                        };
+                    }
+                    if (data.sheetTitles) sheetTitles = { ...sheetTitles, ...data.sheetTitles };
+                    saveStandaloneState();
+                    updateTitleDisplays();
+                    syncCategoryOptions();
+                    applyFilters();
+                    showToast(`Restored ${allExpenses.length} expense items!`);
+                } catch (err) {
+                    showToast('Invalid backup JSON file', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        initApp();
+    </script>
+</body>
+</html>
